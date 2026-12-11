@@ -186,12 +186,13 @@ export function buildPlan(dir, { exclude = [] } = {}) {
   return plan;
 }
 
-const mb = (n) => (n / 1024 / 1024).toFixed(n < 1024 * 1024 ? 2 : 1).replace(".", ",");
+const mb = (n) => (n / 1024 / 1024).toFixed(1).replace(".", ",");
+const human = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${mb(n)} MB`);
 
 export function summary(plan) {
   const keys = plan.files.reduce((s, f) => s + f.redactions.length, 0);
   return [
-    `• Sẽ gửi: ${plan.files.length} tệp, tổng ${mb(plan.total)} MB`,
+    `• Sẽ gửi: ${plan.files.length} tệp, tổng ${human(plan.total)}`,
     `• Bỏ ra, không gửi: ${plan.left.length} mục (thư viện, lịch sử sửa đổi, tệp .env…)`,
     `• Khoá đã che trước khi gửi: ${keys}${keys ? ` (trong ${plan.files.filter((f) => f.redactions.length).length} tệp)` : ""}`,
     `• Biến cài đặt (khoá, mật khẩu kết nối) tìm thấy: ${plan.env.length} — chỉ gửi tên, không gửi giá trị`,
@@ -271,8 +272,8 @@ function pick(id) {
   return r;
 }
 
-async function api(method, path, body) {
-  const res = await fetch(API + path, { method, headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+async function api(method, path, body, base = API) {
+  const res = await fetch(base + path, { method, headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new PlanError(`http-${res.status}`, json.message_vi || json.error || `Máy chủ Mở Hàng trả lỗi ${res.status}. Bạn thử lại sau ít phút, hoặc nhắn Zalo Mở Hàng.`);
   return json;
@@ -334,12 +335,12 @@ export async function main(argv) {
   }
   if (cmd === "status") {
     const r = pick(typeof o.id === "string" ? o.id : null);
-    const s = await api("GET", `/api/v1/requests/${encodeURIComponent(r.id)}?t=${encodeURIComponent(r.token)}`);
+    const s = await api("GET", `/api/v1/requests/${encodeURIComponent(r.id)}?t=${encodeURIComponent(r.token)}`, undefined, r.api || API);
     return `${r.id}: ${s.message_vi}`;
   }
   if (cmd === "delete") {
     const r = pick(typeof o.id === "string" ? o.id : null);
-    const s = await api("DELETE", `/api/v1/requests/${encodeURIComponent(r.id)}?t=${encodeURIComponent(r.token)}`);
+    const s = await api("DELETE", `/api/v1/requests/${encodeURIComponent(r.id)}?t=${encodeURIComponent(r.token)}`, undefined, r.api || API);
     return `${r.id}: ${s.message_vi}`;
   }
   return "Lệnh: plan | send | status | delete";
