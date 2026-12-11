@@ -1,0 +1,7 @@
+{
+  "name": "mohang",
+  "owner": { "name": "Mở Hàng" },
+  "plugins": [
+    { "name": "mohang-deploy", "source": "./plugins/mohang-deploy", "description": "Gửi app cho Mở Hàng kiểm tra và đưa lên tên miền .vn" }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "mohang-deploy",
+  "version": "0.1.0",
+  "description": "Gửi app cho Mở Hàng kiểm tra và đưa lên tên miền .vn",
+  "author": { "name": "Mở Hàng" },
+  "license": "MIT"
+}

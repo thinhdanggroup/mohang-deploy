@@ -1,0 +1,10 @@
+{
+  "name": "mohang-deploy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Skill cho Claude Code và Codex: gửi app cho Mở Hàng kiểm tra và đưa lên tên miền .vn",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}
