@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from "node
 import { gunzipSync } from "node:zlib";
 import { tmpdir, homedir } from "node:os";
 import { join } from "node:path";
-import { buildPlan, render, makePack, redact, consentOk, parseContact, envNames, LIMITS, MARK, main } from "../plugins/mohang-deploy/skills/mohang-deploy/pack.mjs";
+import { buildPlan, render, makePack, redact, consentOk, parseZalo, parseEmail, envNames, LIMITS, MARK, main } from "../plugins/mohang-deploy/skills/mohang-deploy/pack.mjs";
 
 // Fake keys are built at runtime so no key-shaped string sits in the repo (GitHub push protection, gitleaks).
 const FAKE = {
@@ -122,9 +122,9 @@ test("plan hash changes when files change or are unticked", () => {
 test("send refuses without exact consent and when the plan changed (nothing leaves)", async () => {
   const root = fixture();
   const hash = buildPlan(root).hash;
-  const no = await main(["send", "--dir", root, "--plan", hash, "--consent", "Không", "--name", "A", "--contact", "0912345678"]);
+  const no = await main(["send", "--dir", root, "--plan", hash, "--consent", "Không", "--name", "A", "--zalo", "0912345678"]);
   assert.match(no, /Chưa gửi gì/);
-  await assert.rejects(main(["send", "--dir", root, "--plan", "000000000000", "--consent", "Đồng ý", "--name", "A", "--contact", "0912345678"]), /thay đổi/);
+  await assert.rejects(main(["send", "--dir", root, "--plan", "000000000000", "--consent", "Đồng ý", "--name", "A", "--zalo", "0912345678"]), /thay đổi/);
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -156,11 +156,14 @@ test("consent accepts only Đồng ý / dong y", () => {
   for (const s of ["ok", "có", "yes", "Đồng ý gửi", "", undefined]) assert.ok(!consentOk(s), String(s));
 });
 
-test("contact: Zalo 10 digits from 0 (+84 ok) or email", () => {
-  assert.deepEqual(parseContact("0912 345 678"), { zalo: "0912345678" });
-  assert.deepEqual(parseContact("+84 912 345 678"), { zalo: "0912345678" });
-  assert.deepEqual(parseContact("A@B.vn"), { email: "a@b.vn" });
-  assert.equal(parseContact("12345"), null);
+test("contact: Zalo required (VN mobile, +84 ok); email optional", () => {
+  assert.equal(parseZalo("0912 345 678"), "0912345678");
+  assert.equal(parseZalo("+84 912 345 678"), "0912345678");
+  assert.equal(parseZalo("0212345678"), null);
+  assert.equal(parseZalo("12345"), null);
+  assert.equal(parseEmail("A@B.vn"), "a@b.vn");
+  assert.equal(parseEmail(""), "");
+  assert.equal(parseEmail("nope"), null);
 });
 
 test("env names: uppercase identifiers only, values discarded", () => {

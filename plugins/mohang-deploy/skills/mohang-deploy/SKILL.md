@@ -40,11 +40,12 @@ Bạn xác nhận mình có quyền gửi mã nguồn này. **Gõ "Đồng ý" �
 5. Chờ người dùng trả lời. **Chỉ** "Đồng ý" (hoặc "dong y") mới là đồng ý. Trả lời khác: nói "Đã dừng, không có gì rời khỏi máy bạn." rồi dừng.
 6. Hỏi lần lượt (mỗi lần một câu):
    - "Bạn tên gì?"
-   - "Số Zalo của bạn (10 số, bắt đầu bằng 0), hoặc email?"
+   - "Số Zalo của bạn (10 số, bắt đầu bằng 0)?" — nếu số chưa đúng, hỏi lại.
+   - "Email của bạn (không bắt buộc, bỏ trống cũng được)?"
    - "Bạn đã có tên miền chưa? (ví dụ tenban.vn — chưa có cũng được, Mở Hàng hướng dẫn sau. Tên miền phải đứng tên bạn.)"
    - "App này bạn làm bằng công cụ nào? (mình đoán là <công cụ bạn thấy, mặc định Claude Code>, đúng không?)"
 7. Chạy:
-   `node "<thư mục skill>/pack.mjs" send --plan <Mã kế hoạch> --consent "<câu trả lời đồng ý của người dùng>" --name "<tên>" --contact "<zalo hoặc email>" --domain "<tên miền hoặc để trống>" --tool "<công cụ>"`
+   `node "<thư mục skill>/pack.mjs" send --plan <Mã kế hoạch> --consent "<câu trả lời đồng ý của người dùng>" --name "<tên>" --zalo "<số Zalo>" --email "<email hoặc để trống>" --domain "<tên miền hoặc để trống>" --tool "<công cụ>"`
    In nguyên văn kết quả. Nếu kết quả nói danh sách tệp đã thay đổi: quay lại bước 1 (cho xem và hỏi đồng ý lại).
 
 ## Khi người dùng gõ "kiểm tra trạng thái yêu cầu"

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // mohang-deploy: package an app folder for a Mở Hàng check. Zero dependencies (Node ≥ 18).
 //   node pack.mjs plan   [--dir D] [--exclude a,b] [--full] [--json]
-//   node pack.mjs send   --plan H --consent "Đồng ý" --name N --contact C --tool T [--domain D] [--dir D] [--exclude a,b]
+//   node pack.mjs send   --plan H --consent "Đồng ý" --name N --zalo Z [--email E] --tool T [--domain D] [--dir D] [--exclude a,b]
 //   node pack.mjs status [--id YC-XXXXX]
 //   node pack.mjs delete [--id YC-XXXXX]
 // It reads files, masks keys in memory, and makes HTTPS calls to the Mở Hàng API. It runs no other program.
@@ -244,14 +244,16 @@ export function makePack(plan) {
 export const consentOk = (s) =>
   (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").trim().toLowerCase() === "dong y";
 
-export function parseContact(raw) {
-  const s = (raw ?? "").trim();
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return { email: s.toLowerCase() };
-  let d = s.replace(/[\s.()-]/g, "");
+export function parseZalo(raw) {
+  let d = (raw ?? "").trim().replace(/[\s.()-]/g, "");
   if (d.startsWith("+84")) d = "0" + d.slice(3);
   else if (d.startsWith("84") && d.length === 11) d = "0" + d.slice(2);
-  if (/^0\d{9}$/.test(d)) return { zalo: d };
-  return null;
+  return /^0[35789]\d{8}$/.test(d) ? d : null;
+}
+export function parseEmail(raw) {
+  const s = (raw ?? "").trim().toLowerCase();
+  if (!s) return "";
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) ? s : null;
 }
 
 // ---------- local request store (~/.mohang/requests.json, mode 600) ----------
@@ -298,8 +300,11 @@ export async function main(argv) {
   }
   if (cmd === "send") {
     if (!consentOk(o.consent)) return "Chưa gửi gì: cần bạn gõ đúng \"Đồng ý\". Không có gì rời khỏi máy bạn.";
-    const contact = parseContact(o.contact);
-    if (!contact) throw new PlanError("contact", "Số Zalo cần 10 chữ số, bắt đầu bằng 0 (hoặc nhập email).");
+    const zalo = parseZalo(typeof o.zalo === "string" ? o.zalo : "");
+    if (!zalo) throw new PlanError("zalo", "Số Zalo cần 10 chữ số, bắt đầu bằng 0.");
+    const email = parseEmail(typeof o.email === "string" ? o.email : "");
+    if (email === null) throw new PlanError("email", "Email chưa đúng. Không có email thì để trống.");
+    const contact = email ? { zalo, email } : { zalo };
     if (typeof o.name !== "string" || !o.name.trim()) throw new PlanError("name", "Cần tên của bạn.");
     const plan = buildPlan(dir, { exclude });
     if (plan.hash !== o.plan) throw new PlanError("plan-changed", "Danh sách tệp đã thay đổi so với lúc bạn xem. Mình cho bạn xem lại danh sách mới trước khi gửi.");
